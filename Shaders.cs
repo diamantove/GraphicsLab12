@@ -9,14 +9,18 @@ partial class Lab12Window
         in vec2 texCoord;
         out vec3 color;
         out vec2 uv;
-        uniform mat4 model;
-        uniform vec3 tetraPosition;
-        uniform vec3 circleScale;
+        uniform vec3 objectOffset;
+        uniform vec3 objectScale;
+        uniform vec2 objectRotation;
+        uniform mat4 projection;
         void main() {
-            vec3 position = coord;
-            if (circleScale.x != 1.0 || circleScale.y != 1.0 || circleScale.z != 1.0)
-                position *= circleScale;
-            gl_Position = model * vec4(position, 1.0);
+            vec3 p = coord * objectScale;
+            float cx = cos(objectRotation.x), sx = sin(objectRotation.x);
+            float cy = cos(objectRotation.y), sy = sin(objectRotation.y);
+            p = vec3(p.x, cx * p.y - sx * p.z, sx * p.y + cx * p.z);
+            p = vec3(cy * p.x + sy * p.z, p.y, -sy * p.x + cy * p.z);
+            p += objectOffset;
+            gl_Position = projection * vec4(p, 1.0);
             color = vertexColor;
             uv = texCoord;
         }
@@ -62,11 +66,14 @@ partial class Lab12Window
         coord = GL.GetAttribLocation(program, "coord");
         vertexColor = GL.GetAttribLocation(program, "vertexColor");
         texCoord = GL.GetAttribLocation(program, "texCoord");
-        model = GL.GetUniformLocation(program, "model");
+        objectOffset = GL.GetUniformLocation(program, "objectOffset");
+        objectScale = GL.GetUniformLocation(program, "objectScale");
         colorInfluence = GL.GetUniformLocation(program, "colorInfluence");
         textureMix = GL.GetUniformLocation(program, "textureMix");
-        circleScale = GL.GetUniformLocation(program, "circleScale");
-        tetraPosition = GL.GetUniformLocation(program, "tetraPosition");
+        objectRotation = GL.GetUniformLocation(program, "objectRotation");
+        projection = GL.GetUniformLocation(program, "projection");
+        textureA = GL.GetUniformLocation(program, "textureA");
+        textureB = GL.GetUniformLocation(program, "textureB");
         colorOnly = GL.GetUniformLocation(program, "colorOnly");
     }
 }

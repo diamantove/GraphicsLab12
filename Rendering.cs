@@ -10,8 +10,6 @@ partial class Lab12Window
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
         GL.UseProgram(program);
 
-        Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(45f), Size.X / (float)Size.Y, 0.1f, 10f);
-        Matrix4 view = Matrix4.CreateTranslation(0, 0, -3.2f);
         GL.BindBuffer(BufferTarget.ArrayBuffer, vbo);
         GL.EnableVertexAttribArray(coord); GL.EnableVertexAttribArray(vertexColor); GL.EnableVertexAttribArray(texCoord);
         GL.VertexAttribPointer(coord, 3, VertexAttribPointerType.Float, false, 8 * sizeof(float), 0);
@@ -19,28 +17,39 @@ partial class Lab12Window
         GL.VertexAttribPointer(texCoord, 2, VertexAttribPointerType.Float, false, 8 * sizeof(float), 6 * sizeof(float));
 
         GL.ActiveTexture(TextureUnit.Texture0); GL.BindTexture(TextureTarget.Texture2D, texture1);
-        GL.Uniform1(GL.GetUniformLocation(program, "textureA"), 0);
+        GL.Uniform1(textureA, 0);
         GL.ActiveTexture(TextureUnit.Texture1); GL.BindTexture(TextureTarget.Texture2D, texture2);
-        GL.Uniform1(GL.GetUniformLocation(program, "textureB"), 1);
-        GL.Uniform1(colorInfluence, 0f); GL.Uniform1(textureMix, 0f); GL.Uniform3(circleScale, Vector3.One);
-        GL.Uniform1(colorOnly, 0);
+        GL.Uniform1(textureB, 1);
+        float aspectRatio = Math.Max(1, FramebufferSize.X) / (float)Math.Max(1, FramebufferSize.Y);
+        Matrix4 projectionMatrix = Matrix4.CreatePerspectiveFieldOfView(
+            MathHelper.DegreesToRadians(45f), aspectRatio, 0.1f, 100f);
+        Matrix4 viewMatrix = Matrix4.CreateTranslation(0f, 0f, -2.5f);
+        Matrix4 viewProjection = viewMatrix * projectionMatrix;
+        GL.UniformMatrix4(projection, false, ref viewProjection);
+        GL.Uniform1(colorInfluence, 0f);
+        GL.Uniform1(textureMix, 0f);
+        GL.Uniform1(colorOnly, 1);
 
-        Draw(TetraFirst, TetraCount, Matrix4.CreateTranslation(-0.9f + tetraMove.X, 0.55f + tetraMove.Y, tetraMove.Z) * Matrix4.CreateRotationY(-0.55f) * Matrix4.CreateRotationX(0.25f), view, projection);
+        Draw(TetraFirst, TetraCount, new Vector3(-.6f, .5f, 0) + tetraMove, new Vector3(.6f), new Vector2(-.3f, .8f));
+        GL.Uniform1(colorOnly, 0);
         GL.Uniform1(colorInfluence, colorAmount); GL.Uniform1(textureMix, 0f);
-        Draw(CubeFirst, CubeCount, Matrix4.CreateTranslation(0.85f, 0.55f, 0), view, projection);
+        Draw(CubeFirst, CubeCount, new Vector3(.6f, .5f, 0), new Vector3(.55f), new Vector2(.4f, -.6f));
+        GL.Uniform1(colorInfluence, 0f);
         GL.Uniform1(textureMix, mixAmount);
-        Draw(CubeFirst, CubeCount, Matrix4.CreateTranslation(0.85f, -0.55f, 0), view, projection);
-        GL.Uniform1(colorInfluence, 0f); GL.Uniform1(textureMix, 0f); GL.Uniform3(circleScale, circleSize); GL.Uniform1(colorOnly, 1);
-        Draw(CircleFirst, CircleCount, Matrix4.CreateTranslation(-0.9f, -0.55f, 0), view, projection);
+        Draw(CubeFirst, CubeCount, new Vector3(.6f, -.5f, 0), new Vector3(.55f), new Vector2(-.4f, -.6f));
+        GL.Uniform1(colorOnly, 1);
+        Draw(CircleFirst, CircleCount, new Vector3(-.6f, -.5f, 0), new Vector3(.65f) * circleSize, Vector2.Zero);
 
         GL.DisableVertexAttribArray(coord); GL.DisableVertexAttribArray(vertexColor); GL.DisableVertexAttribArray(texCoord);
-        GL.BindBuffer(BufferTarget.ArrayBuffer, 0); GL.UseProgram(0); SwapBuffers();
+        GL.BindBuffer(BufferTarget.ArrayBuffer, 0); GL.UseProgram(0);
+        SwapBuffers();
     }
 
-    private void Draw(int first, int count, Matrix4 objectModel, Matrix4 view, Matrix4 projection)
+    private void Draw(int first, int count, Vector3 offset, Vector3 scale, Vector2 rotation)
     {
-        Matrix4 transform = projection * view * objectModel;
-        GL.UniformMatrix4(model, false, ref transform);
+        GL.Uniform3(objectOffset, offset);
+        GL.Uniform3(objectScale, scale);
+        GL.Uniform2(objectRotation, rotation);
         GL.DrawArrays(PrimitiveType.Triangles, first, count);
     }
 }

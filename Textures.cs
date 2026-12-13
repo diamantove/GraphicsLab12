@@ -1,20 +1,25 @@
 using OpenTK.Graphics.OpenGL4;
+using StbImageSharp;
 
 partial class Lab12Window
 {
     private void InitTextures()
     {
-        texture1 = CreateTexture(new byte[] { 230, 70, 50, 255, 250, 210, 40, 255, 40, 100, 220, 255, 40, 210, 100, 255 });
-        texture2 = CreateTexture(new byte[] { 30, 30, 30, 255, 240, 240, 240, 255, 240, 240, 240, 255, 30, 30, 30, 255 });
+        StbImage.stbi_set_flip_vertically_on_load(1);
+        texture1 = CreateTexture("image1.jpg");
+        texture2 = CreateTexture("image2.jpg");
     }
 
-    private static int CreateTexture(byte[] pixels)
+    private static int CreateTexture(string filename)
     {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, filename));
+        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+
         int id = GL.GenTexture();
         GL.BindTexture(TextureTarget.Texture2D, id);
-        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
-        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Nearest);
-        GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, 2, 2, 0, PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
+        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
+        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
+        GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, image.Width, image.Height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, image.Data);
         GL.BindTexture(TextureTarget.Texture2D, 0);
         return id;
     }

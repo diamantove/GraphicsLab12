@@ -13,12 +13,15 @@ partial class Lab12Window : GameWindow
     private int coord;
     private int vertexColor;
     private int texCoord;
-    private int model;
     private int colorInfluence;
     private int textureMix;
-    private int circleScale;
-    private int tetraPosition;
+    private int objectRotation;
+    private int projection;
+    private int textureA;
+    private int textureB;
     private int colorOnly;
+    private int objectOffset;
+    private int objectScale;
     private int texture1;
     private int texture2;
 
@@ -82,8 +85,6 @@ partial class Lab12Window : GameWindow
         if (e.Key == Keys.J) circleSize.X = MathF.Max(0.1f, circleSize.X - scale);
         if (e.Key == Keys.I) circleSize.Y += scale;
         if (e.Key == Keys.K) circleSize.Y = MathF.Max(0.1f, circleSize.Y - scale);
-        if (e.Key == Keys.O) circleSize.Z += scale;
-        if (e.Key == Keys.L) circleSize.Z = MathF.Max(0.1f, circleSize.Z - scale);
     }
 
     protected override void OnFramebufferResize(FramebufferResizeEventArgs args)
