@@ -7,27 +7,43 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 partial class Lab12Window : GameWindow
 {
     private int program;
-    private int vbo;
+    private int tetraVbo;
+    private int cubeVbo;
+    private int circleVbo;
     private int vertexShader;
     private int fragmentShader;
     private int coord;
+    // адрес атрибута, через который передается цвет вершины
     private int vertexColor;
+    // адрес атрибута с текстурной координатой вершин
     private int texCoord;
+    // коэффициент от 0 до 1, влияние цвета вершина vertexColor на итоговый цвет фрагмента
     private int colorInfluence;
+    // коэффициент смешивания двух текстур между собой
     private int textureMix;
+    // матрица поворота объекта
     private int objectRotation;
+    // матрица проекции (для перспективы)
     private int projection;
+    // адрес текстуры в шейдере
     private int textureA;
     private int textureB;
+    // рисовать объект сплошным цветом без текстуры или с текстурами
     private int colorOnly;
+    // вектор смещения позиции объекта в пространстве (чтобы двигать тетраэдр)
     private int objectOffset;
+    // вектор масштаба объекта в пространстве (чтобы менять размер объектов)
     private int objectScale;
+    // картинки в памяти видеокарты
     private int texture1;
     private int texture2;
-
+    // вектор смещения позиции тетраэдра в пространстве (передается в objectOffset)
     private Vector3 tetraMove = new(0f, 0.02f, 0f);
+    // коэф влияние собственного цвета вершин (передается в colorInfluence)
     private float colorAmount = 0.5f;
+    // пропорция смешивания двух текстур. 0 - видна только первая, 1 - только вторая (передается в textureMix)
     private float mixAmount = 0.5f;
+    // вектор масштаба круга по осям x,y,z
     private Vector3 circleSize = Vector3.One;
 
     public Lab12Window() : base(GameWindowSettings.Default, new NativeWindowSettings
@@ -100,7 +116,9 @@ partial class Lab12Window : GameWindow
         GL.DeleteProgram(program);
         GL.DeleteShader(vertexShader);
         GL.DeleteShader(fragmentShader);
-        GL.DeleteBuffer(vbo);
+        GL.DeleteBuffer(tetraVbo);
+        GL.DeleteBuffer(cubeVbo);
+        GL.DeleteBuffer(circleVbo);
         base.OnUnload();
     }
 }

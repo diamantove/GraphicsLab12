@@ -5,23 +5,30 @@ partial class Lab12Window
 {
     private const int TetraFirst = 0;
     private const int TetraCount = 12;
-    private const int CubeFirst = TetraCount;
     private const int CubeCount = 36;
-    private const int CircleFirst = CubeFirst + CubeCount;
     private const int CircleParts = 32;
     private const int CircleCount = CircleParts * 3;
 
     private void InitVbo()
     {
-        var vertices = new List<float>();
-        AddTetrahedron(vertices);
-        AddCube(vertices);
-        AddCircle(vertices);
+        var tetrahedron = new List<float>();
+        AddTetrahedron(tetrahedron);
+        tetraVbo = CreateVbo(tetrahedron);
+        var cube = new List<float>();
+        AddCube(cube);
+        cubeVbo = CreateVbo(cube);
+        var circle = new List<float>();
+        AddCircle(circle);
+        circleVbo = CreateVbo(circle);
+    }
 
-        vbo = GL.GenBuffer();
-        GL.BindBuffer(BufferTarget.ArrayBuffer, vbo);
+    private static int CreateVbo(List<float> vertices)
+    {
+        int buffer = GL.GenBuffer();
+        GL.BindBuffer(BufferTarget.ArrayBuffer, buffer);
         GL.BufferData(BufferTarget.ArrayBuffer, vertices.Count * sizeof(float), vertices.ToArray(), BufferUsageHint.StaticDraw);
         GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+        return buffer;
     }
 
     private static void AddVertex(List<float> data, Vector3 p, Vector3 c, Vector2 uv)
